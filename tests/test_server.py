@@ -26,7 +26,8 @@ def test_tools_list_and_initialize(repo):
 
 
 def test_each_tool_returns_text(repo):
-    assert "feat: add mul" in call(repo, "git_log", {"max_count": 2})["content"][0]["text"]
+    recent = call(repo, "git_log", {"max_count": 2})["content"][0]["text"]
+    assert "feat: add mul" in recent and "(+4 -0)" in recent
     assert "files: calc.py" in call(repo, "git_log", {"max_count": 1})["content"][0]["text"]
     assert "feat: initial calculator" in call(repo, "file_history", {"path": "calc.py"})["content"][0]["text"]
     blame = call(repo, "git_blame", {"path": "calc.py", "start_line": 6, "end_line": 7})["content"][0]["text"]
