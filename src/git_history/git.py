@@ -1,4 +1,4 @@
-"""Read-only wrappers around the git CLI.
+﻿"""Read-only wrappers around the git CLI.
 
 Every call runs ``git`` with an argument list (never a shell), a timeout, no pager,
 no external diff or textconv drivers, and validated refs and paths, so an MCP client
@@ -36,8 +36,9 @@ class Commit:
 
 
 class Repo:
-    def __init__(self, root: Path, timeout: float = DEFAULT_TIMEOUT) -> None:
+    def __init__(self, root: Path, timeout: float = DEFAULT_TIMEOUT, max_output: int = MAX_OUTPUT_CHARS) -> None:
         self.timeout = timeout
+        self.max_output = _clamp(max_output, 1000, 10**9)
         root = Path(root).resolve()
         if not root.is_dir():
             raise GitError(f"not a directory: {root}")
@@ -165,7 +166,7 @@ class Repo:
         e = _clamp(end_line, s, 10**7)
         out = self._run(["log", f"-L{s},{e}:{p}", f"--max-count={_clamp(max_count, 1, 50)}", "--no-ext-diff", "--no-textconv",
                          "--format=commit %h  %as  %an%n    %s"])
-        return _truncate(out)
+        return _truncate(out, self.max_output)
 
     def show(self, rev: str, patch: bool = True, path: str | None = None) -> str:
         args = ["show", "--no-ext-diff", "--no-textconv", "--stat", "--format=commit %H%nAuthor: %an <%ae>%nDate:   %aI%n%n%B"]
@@ -174,7 +175,7 @@ class Repo:
         args += ["--end-of-options", self.ref(rev)]
         if path:
             args += ["--", self.path(path)]
-        return _truncate(self._run(args))
+        return _truncate(self._run(args), self.max_output)
 
     def diff(self, base: str | None = None, head: str | None = None, path: str | None = None, stat_only: bool = False) -> str:
         """Diff base..head; head omitted = working tree; base omitted = HEAD (uncommitted changes)."""
@@ -186,7 +187,7 @@ class Repo:
         if path:
             args += ["--", self.path(path)]
         out = self._run(args)
-        return _truncate(out) if out.strip() else "(no differences)"
+        return _truncate(out, self.max_output) if out.strip() else "(no differences)"
 
     def hot_files(self, max_commits: int = 300, since: str | None = None, top: int = 15, path: str | None = None) -> list[tuple[str, int, int]]:
         """Files changed most often: (path, commits touching it, distinct authors)."""
@@ -220,4 +221,4 @@ def _clamp(v, lo: int, hi: int) -> int:
 def _truncate(text: str, limit: int = MAX_OUTPUT_CHARS) -> str:
     if len(text) <= limit:
         return text
-    return text[:limit] + f"\n… [truncated {len(text) - limit} characters; narrow with path, a line range, or stat_only]"
+    return text[:limit] + f"\n... [truncated {len(text) - limit} characters; narrow with path, a line range, or stat_only]"

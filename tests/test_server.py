@@ -1,7 +1,9 @@
-import io
+﻿import io
 import json
 import subprocess
 import sys
+
+import pytest
 
 from git_history.cli import main
 from git_history.git import Repo
@@ -70,3 +72,20 @@ def test_stdio_subprocess(repo):
                           input="\n".join(json.dumps(m) for m in msgs) + "\n", capture_output=True, text=True, timeout=60)
     rows = [json.loads(x) for x in proc.stdout.splitlines()]
     assert [r["id"] for r in rows] == [1, 2] and "calc.py" in rows[1]["result"]["content"][0]["text"]
+
+
+def test_max_output_truncates_show_commit(repo, capsys):
+    # Make output large enough to exceed the minimum allowed limit.
+    (repo / "big.txt").write_text("line\n" * 400)
+    subprocess.run(["git", "add", "."], cwd=repo, check=True, capture_output=True)
+    subprocess.run(["git", "-c", "user.name=A", "-c", "user.email=a@b.c", "commit", "-m", "add big file"], cwd=repo, check=True, capture_output=True)
+    assert main(["call", "show_commit", '{"rev": "HEAD"}', "--root", str(repo), "--max-output", "1000"]) == 0
+    out = capsys.readouterr().out
+    assert "truncated" in out
+    assert len(out) < 1200
+
+
+def test_max_output_rejects_small_value(repo):
+    with pytest.raises(SystemExit) as exc:
+        main(["call", "git_log", "--root", str(repo), "--max-output", "500"])
+    assert exc.value.code == 2

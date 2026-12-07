@@ -45,6 +45,13 @@ mcp-server-git-history call hot_files '{"top": 5}'
 mcp-server-git-history call line_history '{"path": "src/app.py", "start_line": 40, "end_line": 52}'
 ```
 
+Use `--max-output` on `serve` or `call` to control truncation (default `60000`, minimum `1000`):
+
+```bash
+mcp-server-git-history serve --max-output 20000
+mcp-server-git-history call show_commit '{"rev":"HEAD"}' --max-output 20000
+```
+
 ## Tools
 
 | Tool | What it answers |
@@ -103,7 +110,7 @@ README.md        1        1
 - **Read-only.** The server only runs `git log`, `blame`, `show`, `diff`, and `rev-parse`.
 - **No shell.** git is called with argument lists and a timeout (20 s), with no pager, `--no-ext-diff`, `--no-textconv`, and `core.fsmonitor=false`, so diff drivers and fsmonitor hooks are not run.
 - **Validated input.** Revisions are checked with `git rev-parse --verify` and may not start with `-` (no option injection). Paths must stay inside the repository.
-- **Bounded output.** Large diffs are truncated with a note telling the agent how to narrow the request.
+- **Bounded output.** Large diffs are truncated with a note telling the agent how to narrow the request. Use `--max-output N` on `serve` or `call` to set the limit (default 60000, minimum 1000).
 
 The repository's own local git config (for example clean/smudge filter drivers used when diffing the working tree) still applies, so point `--root` at repositories you trust. Whatever the agent reads goes to your model provider, as with any tool.
 
