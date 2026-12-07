@@ -19,7 +19,7 @@ def test_tools_list_and_initialize(repo):
     init = handle(r, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}})
     assert init["result"]["protocolVersion"] == "2024-11-05"
     names = [t["name"] for t in handle(r, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]]
-    assert names == ["git_log", "file_history", "git_blame", "line_history", "show_commit", "git_diff", "hot_files"]
+    assert names == ["git_log", "file_history", "list_refs", "git_blame", "line_history", "show_commit", "git_diff", "hot_files"]
     for t in TOOLS:  # every parameter documented, so models fill them correctly
         for prop in t["inputSchema"]["properties"].values():
             assert prop.get("description")
@@ -36,6 +36,15 @@ def test_each_tool_returns_text(repo):
     assert call(repo, "git_diff", {})["content"][0]["text"] == "(no differences)"
     hot = call(repo, "hot_files", {"top": 3})["content"][0]["text"]
     assert hot.splitlines()[0].startswith("file") and "calc.py" in hot
+
+
+def test_list_refs_tool(repo):
+    all_refs = call(repo, "list_refs", {})["content"][0]["text"]
+    assert "main" in all_refs and "feature/list-refs" in all_refs and "v1.0" in all_refs
+    branches = call(repo, "list_refs", {"kind": "branches"})["content"][0]["text"]
+    assert "feature/list-refs" in branches and "v1.0" not in branches
+    tags = call(repo, "list_refs", {"kind": "tags"})["content"][0]["text"]
+    assert "v1.0" in tags and "main" not in tags
 
 
 def test_errors_are_tool_results(repo):

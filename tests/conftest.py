@@ -29,4 +29,6 @@ def repo(tmp_path: Path) -> Path:
     git(r, "commit", "-q", "-m", "refactor: rename app.py to calc.py", date="2026-01-10T10:00:00+00:00")
     (r / "calc.py").write_text((r / "calc.py").read_text() + "\n\ndef mul(a, b):\n    return a * b\n")
     git(r, "commit", "-q", "-am", "feat: add mul", date="2026-01-12T10:00:00+00:00", author="Grace Hopper", email="grace@example.com")
+    git(r, "branch", "feature/list-refs")
+    git(r, "tag", "v1.0")
     return r
