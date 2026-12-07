@@ -137,6 +137,13 @@ python3 -m pytest
 
 Tests build a throwaway repository with known history. CI runs on Python 3.10–3.13 (Linux) and macOS, plus a real stdio smoke test against this repository. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](https://github.com/metraflaxtech-png/mcp-server-git-history/labels/good%20first%20issue). Questions or ideas? Open a [discussion](https://github.com/metraflaxtech-png/mcp-server-git-history/discussions). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
+## Contributors
+
+Thanks to everyone who has contributed:
+
+- [@Abdulrehman1978](https://github.com/Abdulrehman1978) — `--max-output` for `serve` and `call`
+- [@thekarannagpal](https://github.com/thekarannagpal) — an equivalent `--max-output` implementation (#7) that informed the final design
+
 ## License
 
 [MIT](LICENSE) © 2026 Sangram More
