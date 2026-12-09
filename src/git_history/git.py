@@ -33,6 +33,8 @@ class Commit:
     date: str      # ISO 8601 with offset
     subject: str
     files: list[str] | None = None
+    insertions: int | None = None
+    deletions: int | None = None
 
 
 class Repo:
@@ -87,7 +89,7 @@ class Repo:
         return target.relative_to(self.root).as_posix() or "."
 
     @staticmethod
-    def _parse(out: str, with_files: bool = False) -> list[Commit]:
+    def _parse(out: str, with_files: bool = False, with_numstat: bool = False) -> list[Commit]:
         commits: list[Commit] = []
         for block in out.split(REC):
             block = block.strip("\n")
@@ -97,8 +99,27 @@ class Repo:
             parts = head.split(SEP)
             if len(parts) < 5:
                 continue
-            files = [ln for ln in rest.splitlines() if ln.strip()] if with_files else None
-            commits.append(Commit(parts[0], parts[1], parts[2], parts[3], parts[4], files))
+            files = None
+            insertions = deletions = None
+            if with_files or with_numstat:
+                files = []
+                if with_numstat:
+                    insertions = deletions = 0
+                for line in rest.splitlines():
+                    if not line.strip():
+                        continue
+                    if with_numstat:
+                        fields = line.split("\t")
+                        if len(fields) >= 3:
+                            added, deleted, name = fields[0], fields[1], "\t".join(fields[2:])
+                            files.append(name)
+                            if added.isdigit():
+                                insertions += int(added)
+                            if deleted.isdigit():
+                                deletions += int(deleted)
+                            continue
+                    files.append(line)
+            commits.append(Commit(parts[0], parts[1], parts[2], parts[3], parts[4], files, insertions, deletions))
         return commits
 
     _FMT = f"--format={REC}%H{SEP}%an{SEP}%ae{SEP}%aI{SEP}%s"
@@ -106,7 +127,7 @@ class Repo:
     # -- tools --------------------------------------------------------------
     def log(self, max_count: int = 20, path: str | None = None, author: str | None = None,
             since: str | None = None, grep: str | None = None, rev: str | None = None) -> list[Commit]:
-        args = ["log", self._FMT, "--name-only", f"--max-count={_clamp(max_count, 1, 200)}"]
+        args = ["log", self._FMT, "--numstat", f"--max-count={_clamp(max_count, 1, 200)}"]
         if author:
             args.append(f"--author={author}")
         if since:
@@ -116,7 +137,7 @@ class Repo:
         args += ["--end-of-options", self.ref(rev) if rev else "HEAD"]
         if path:
             args += ["--", self.path(path)]
-        return self._parse(self._run(args), with_files=True)
+        return self._parse(self._run(args), with_files=True, with_numstat=True)
 
     def file_history(self, path: str, max_count: int = 20) -> list[Commit]:
         """Commits that touched a file, following renames."""

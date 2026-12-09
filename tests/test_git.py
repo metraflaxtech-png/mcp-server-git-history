@@ -28,6 +28,12 @@ def test_log_basic_and_filters(repo):
     assert set(first.files) == {"app.py", "README.md"} and first.date.startswith("2026-01-01")
 
 
+def test_log_reports_insertions_and_deletions(repo):
+    commit = next(c for c in Repo(repo).log() if c.subject == "feat: add mul")
+    assert (commit.insertions, commit.deletions) == (4, 0)
+    assert commit.files == ["calc.py"]
+
+
 def test_file_history_follows_renames(repo):
     hist = Repo(repo).file_history("calc.py")
     assert [c.subject for c in hist][-1] == "feat: initial calculator"

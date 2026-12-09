@@ -74,6 +74,8 @@ def format_commits(commits: list[Commit]) -> str:
     out = []
     for c in commits:
         line = f"{c.sha[:10]}  {c.date[:10]}  {c.author}  {c.subject}"
+        if c.insertions is not None and c.deletions is not None:
+            line += f" (+{c.insertions} -{c.deletions})"
         if c.files:
             shown = ", ".join(c.files[:8]) + (f" (+{len(c.files) - 8} more)" if len(c.files) > 8 else "")
             line += f"\n            files: {shown}"
