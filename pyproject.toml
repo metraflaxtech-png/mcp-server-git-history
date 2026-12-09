@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcp-server-git-history"
-version = "0.1.0"
+version = "0.2.0"
 description = "MCP server with read-only git history tools for Claude Code, Cursor and AI coding agents: log, file history, blame, line history (git log -L), diffs and churn. Zero dependencies."
 readme = "README.md"
 license = "MIT"

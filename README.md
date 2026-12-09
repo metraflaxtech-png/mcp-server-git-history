@@ -144,6 +144,8 @@ Thanks to everyone who has contributed:
 
 - [@Abdulrehman1978](https://github.com/Abdulrehman1978) — `--max-output` for `serve` and `call`
 - [@thekarannagpal](https://github.com/thekarannagpal) — an equivalent `--max-output` implementation (#7) that informed the final design
+- [@thekarannagpal](https://github.com/thekarannagpal) — `list_refs` for branches and tags, and `+insertions -deletions` in `git_log`
+
 
 ## License
 
