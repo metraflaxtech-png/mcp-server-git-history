@@ -148,6 +148,31 @@ class Repo:
             raise GitError(f"no history for {p!r} (never committed?)")
         return commits
 
+    def refs(self, kind: str = "all") -> list[tuple[str, str, str]]:
+        """Branches and tags as (name, short commit sha, committer date), newest first."""
+        if kind not in ("branches", "tags", "all"):
+            raise GitError(f"kind must be branches, tags or all, got {kind!r}")
+        prefixes = {
+            "branches": ["refs/heads"],
+            "tags": ["refs/tags"],
+            "all": ["refs/heads", "refs/tags"],
+        }[kind]
+        fmt = (
+            "--format=%(refname:short)" + SEP + "%(objectname:short)" + SEP
+            + "%(committerdate:iso-strict)" + SEP + "%(*objectname:short)" + SEP
+            + "%(*committerdate:iso-strict)"
+        )
+        rows: list[tuple[str, str, str]] = []
+        for line in self._run(["for-each-ref", fmt, *prefixes]).splitlines():
+            parts = line.split(SEP)
+            if len(parts) != 5:
+                continue
+            name, sha, date, peeled_sha, peeled_date = parts
+            # Annotated tags point at a tag object, so prefer the peeled commit.
+            rows.append((name, peeled_sha or sha, peeled_date or date or "?"))
+        rows.sort(key=lambda row: row[2], reverse=True)
+        return rows
+
     def blame(self, path: str, start_line: int | None = None, end_line: int | None = None, rev: str | None = None) -> list[dict]:
         """Blame grouped into runs of consecutive lines from the same commit."""
         p = self.path(path)

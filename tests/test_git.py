@@ -42,6 +42,22 @@ def test_file_history_follows_renames(repo):
         Repo(repo).file_history("never.py")
 
 
+def test_refs_lists_branches_and_tags(repo):
+    r = Repo(repo)
+    all_refs = r.refs()
+    names = {name for name, _, _ in all_refs}
+    assert {"main", "feature/list-refs", "v1.0"} <= names
+    assert all(len(sha) >= 7 and date for _, sha, date in all_refs)
+
+    branches = {name for name, _, _ in r.refs("branches")}
+    tags = {name for name, _, _ in r.refs("tags")}
+    assert "feature/list-refs" in branches and "v1.0" not in branches
+    assert "v1.0" in tags and "main" not in tags
+
+    with pytest.raises(GitError):
+        r.refs("nope")
+
+
 def test_blame_runs_and_range(repo):
     runs = Repo(repo).blame("calc.py")
     by_summary = {r["summary"] for r in runs}

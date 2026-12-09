@@ -27,6 +27,10 @@ TOOLS: list[dict[str, Any]] = [
     {"name": "file_history",
      "description": "Commits that changed one file, following renames. Use before editing a file to learn why it looks the way it does.",
      "inputSchema": {"type": "object", "properties": {"path": _PATH, "max_count": _MAX}, "required": ["path"]}},
+    {"name": "list_refs",
+     "description": "List branches and tags with their short commit SHA and committer date, newest first. Use to find a revision before calling git_diff or git_log.",
+     "inputSchema": {"type": "object", "properties": {
+         "kind": {"type": "string", "enum": ["branches", "tags", "all"], "description": "Which refs to list: branches, tags, or all (default: all)"}}}},
     {"name": "git_blame",
      "description": "Who last changed each line of a file and in which commit, grouped into runs of lines. Optionally limit to a line range.",
      "inputSchema": {"type": "object", "properties": {
@@ -89,6 +93,14 @@ def call_tool(repo: Repo, name: str, a: dict[str, Any]) -> dict[str, Any]:
             return _text(format_commits(repo.log(a.get("max_count", 20), a.get("path"), a.get("author"), a.get("since"), a.get("grep"), a.get("rev"))))
         if name == "file_history":
             return _text(format_commits(repo.file_history(a["path"], a.get("max_count", 20))))
+        if name == "list_refs":
+            rows = repo.refs(a.get("kind", "all"))
+            if not rows:
+                return _text("No refs found.")
+            width = max(len(name) for name, _, _ in rows)
+            lines = [f"{'ref'.ljust(width)}  sha        date"]
+            lines += [f"{name.ljust(width)}  {sha}  {date[:10]}" for name, sha, date in rows]
+            return _text("\n".join(lines))
         if name == "git_blame":
             runs = repo.blame(a["path"], a.get("start_line"), a.get("end_line"), a.get("rev"))
             parts = []

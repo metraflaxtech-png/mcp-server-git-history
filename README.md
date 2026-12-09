@@ -51,6 +51,7 @@ mcp-server-git-history call line_history '{"path": "src/app.py", "start_line": 4
 | --- | --- |
 | `git_log` | What changed recently? Filter by `path`, `author`, `since` ("2 weeks ago"), `grep` (message text), `rev` |
 | `file_history` | Every commit that touched this file, **following renames** |
+| `list_refs` | Branches and tags with their short SHA and committer date, newest first |
 | `git_blame` | Who last changed each line, grouped into runs, optionally for a line range |
 | `line_history` | Why is this code like this? Every commit that changed these lines, with the diff (`git log -L`) |
 | `show_commit` | Full message, file stats, and optionally the patch of one commit |
