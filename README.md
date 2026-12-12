@@ -7,6 +7,7 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![MCP](https://img.shields.io/badge/MCP-stdio%20server-8A2BE2)
+[![metraflaxtech-png/mcp-server-git-history MCP server](https://glama.ai/mcp/servers/metraflaxtech-png/mcp-server-git-history/badges/score.svg)](https://glama.ai/mcp/servers/metraflaxtech-png/mcp-server-git-history)
 
 Code tells an agent *what*. History tells it *why*. Before an agent "simplifies" a weird line, it should know that line was a bug fix three months ago. This server lets it ask: *who changed this, when, and in which commit? what did the fix look like? which files churn the most?* Every tool is read-only, with validated revisions and paths.
 
@@ -150,6 +151,10 @@ Thanks to everyone who has contributed:
 ## License
 
 [MIT](LICENSE) © 2026 Sangram More
+
+## Glama listing
+
+This server is listed on [Glama](https://glama.ai/mcp/servers/metraflaxtech-png/mcp-server-git-history), where you can browse its tools, check its quality score, and try it in [MCP Inspector](https://glama.ai/mcp/inspector).
 
 ## More from metraflaxtech-png
 
