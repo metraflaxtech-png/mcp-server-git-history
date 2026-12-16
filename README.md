@@ -2,6 +2,8 @@
 
 **MCP server (Model Context Protocol) that gives Claude Code, Cursor, and other AI coding agents read-only access to your git history: log, file history across renames, blame, line history (`git log -L`), diffs, and churn hot spots. Python, zero dependencies.**
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-metraflaxtech-png-mcp-server-git-history-27e6ea1e/badge.svg)](https://www.tensorblock.co/mcp/servers/github-metraflaxtech-png-mcp-server-git-history-27e6ea1e)
+
 [![CI](https://github.com/metraflaxtech-png/mcp-server-git-history/actions/workflows/ci.yml/badge.svg)](https://github.com/metraflaxtech-png/mcp-server-git-history/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
