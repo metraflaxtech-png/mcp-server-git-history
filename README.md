@@ -60,6 +60,7 @@ mcp-server-git-history call line_history '{"path": "src/app.py", "start_line": 4
 | `show_commit` | Full message, file stats, and optionally the patch of one commit |
 | `git_diff` | Uncommitted changes, or the diff between two revisions; `stat_only` for a summary |
 | `hot_files` | Which files change most, and by how many authors (churn), optionally since a date or under a path |
+| `search_history` | When were occurrences of `text` added or removed (`git log -S`)? Set `regex: true` to find changed lines that match a pattern (`-G`), or pass `path` to narrow the search |
 
 ## Example output
 

@@ -65,6 +65,12 @@ TOOLS: list[dict[str, Any]] = [
          "path": {"type": "string", "description": "Only count files under this path"},
          "top": {"type": "integer", "minimum": 1, "maximum": 100, "description": "Number of files to return (default 15)"},
          "max_commits": {"type": "integer", "minimum": 1, "maximum": 5000, "description": "How many recent commits to scan (default 300)"}}}},
+    {"name": "search_history",
+     "description": "Find commits that added or removed occurrences of text, or changed lines matching a regular expression.",
+     "inputSchema": {"type": "object", "properties": {
+         "text": {"type": "string", "minLength": 1, "description": "Literal text or regular expression to find in historical changes"},
+         "regex": {"type": "boolean", "description": "Match changed lines by regular expression instead of counting literal occurrences (default false)"},
+         "path": _PATH, "max_count": _MAX}, "required": ["text"]}},
 ]
 
 
@@ -91,6 +97,8 @@ def call_tool(repo: Repo, name: str, a: dict[str, Any]) -> dict[str, Any]:
     try:
         if name == "git_log":
             return _text(format_commits(repo.log(a.get("max_count", 20), a.get("path"), a.get("author"), a.get("since"), a.get("grep"), a.get("rev"))))
+        if name == "search_history":
+            return _text(format_commits(repo.pickaxe(a["text"], a.get("regex", False), a.get("path"), a.get("max_count", 20))))
         if name == "file_history":
             return _text(format_commits(repo.file_history(a["path"], a.get("max_count", 20))))
         if name == "list_refs":

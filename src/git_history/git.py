@@ -139,6 +139,22 @@ class Repo:
             args += ["--", self.path(path)]
         return self._parse(self._run(args), with_files=True, with_numstat=True)
 
+    def pickaxe(self, text: str, regex: bool = False, path: str | None = None,
+                max_count: int = 20) -> list[Commit]:
+        """Find commits that changed occurrences of text or modified a matching line."""
+        if not isinstance(text, str) or not text or "\x00" in text:
+            raise GitError("text must be a non-empty string without NUL characters")
+        if not isinstance(regex, bool):
+            raise GitError("regex must be a boolean")
+        flag = "-G" if regex else "-S"
+        args = [
+            "log", self._FMT, "--numstat", "--no-ext-diff", "--no-textconv",
+            f"--max-count={_clamp(max_count, 1, 200)}", f"{flag}{text}", "--end-of-options", "HEAD",
+        ]
+        if path is not None:
+            args += ["--", self.path(path)]
+        return self._parse(self._run(args), with_files=True, with_numstat=True)
+
     def file_history(self, path: str, max_count: int = 20) -> list[Commit]:
         """Commits that touched a file, following renames."""
         p = self.path(path)
