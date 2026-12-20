@@ -55,8 +55,12 @@ class Repo:
         self.root = Path(top).resolve()
 
     # -- plumbing ---------------------------------------------------------
-    def _run(self, args: list[str], cwd: Path | None = None, ok_codes: tuple[int, ...] = (0,)) -> str:
+    def _run(self, args: list[str], cwd: Path | None = None, ok_codes: tuple[int, ...] = (0,),
+             *, local_only: bool = False) -> str:
         env = dict(os.environ, GIT_PAGER="cat", PAGER="cat", GIT_TERMINAL_PROMPT="0", LC_ALL="C", GIT_OPTIONAL_LOCKS="0")
+        if local_only:
+            # Missing objects in a partial clone must not trigger a remote fetch.
+            env.update(GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
         cmd = ["git", "-c", "core.quotepath=off", "-c", "color.ui=never", "-c", "core.fsmonitor=false", "--no-pager", *args]
         try:
             proc = subprocess.run(cmd, cwd=str(cwd or self.root), capture_output=True, text=True,
@@ -70,11 +74,12 @@ class Repo:
             raise GitError(f"git {args[0]} failed: {msg[-1] if msg else 'exit ' + str(proc.returncode)}")
         return proc.stdout
 
-    def ref(self, ref: str) -> str:
+    def ref(self, ref: str, *, local_only: bool = False) -> str:
         """Validate a user-supplied revision and return its full commit sha."""
         if not isinstance(ref, str) or not _SAFE_REF.match(ref) or ref.startswith("-") or ".." in ref:
             raise GitError(f"invalid revision: {ref!r}")
-        out = self._run(["rev-parse", "--verify", "--quiet", "--end-of-options", f"{ref}^{{commit}}"], ok_codes=(0, 1)).strip()
+        out = self._run(["rev-parse", "--verify", "--quiet", "--end-of-options", f"{ref}^{{commit}}"],
+                        ok_codes=(0, 1), local_only=local_only).strip()
         if not out:
             raise GitError(f"unknown revision: {ref!r}")
         return out
@@ -242,6 +247,14 @@ class Repo:
         out = self._run(args)
         return _truncate(out, self.max_output) if out.strip() else "(no differences)"
 
+    def diff_stat(self, base: str, head: str) -> str:
+        """Return Git's per-file insertions and deletions between two commits, without patches."""
+        base_sha = self.ref(base, local_only=True)
+        head_sha = self.ref(head, local_only=True)
+        out = self._run(["diff", "--numstat", "--find-renames", "--no-ext-diff", "--no-textconv",
+                         "--no-color", "--end-of-options", base_sha, head_sha, "--"], local_only=True)
+        return _truncate(out, self.max_output, hint="compare closer revisions") if out.strip() else "(no differences)"
+
     def hot_files(self, max_commits: int = 300, since: str | None = None, top: int = 15, path: str | None = None) -> list[tuple[str, int, int]]:
         """Files changed most often: (path, commits touching it, distinct authors)."""
         args = ["log", f"--format={REC}%an", "--name-only", f"--max-count={_clamp(max_commits, 1, 5000)}", "--no-merges"]
@@ -271,7 +284,8 @@ def _clamp(v, lo: int, hi: int) -> int:
     return max(lo, min(hi, v))
 
 
-def _truncate(text: str, limit: int = DEFAULT_MAX_OUTPUT_CHARS) -> str:
+def _truncate(text: str, limit: int = DEFAULT_MAX_OUTPUT_CHARS,
+              *, hint: str = "narrow with path, a line range, or stat_only") -> str:
     if len(text) <= limit:
         return text
-    return text[:limit] + f"\n… [truncated {len(text) - limit} characters; narrow with path, a line range, or stat_only]"
+    return text[:limit] + f"\n… [truncated {len(text) - limit} characters; {hint}]"

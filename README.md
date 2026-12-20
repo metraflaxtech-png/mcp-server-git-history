@@ -59,6 +59,7 @@ mcp-server-git-history call line_history '{"path": "src/app.py", "start_line": 4
 | `line_history` | Why is this code like this? Every commit that changed these lines, with the diff (`git log -L`) |
 | `show_commit` | Full message, file stats, and optionally the patch of one commit |
 | `git_diff` | Uncommitted changes, or the diff between two revisions; `stat_only` for a summary |
+| `diff_stat` | Insertions, deletions and paths between required `base` and `head` revisions, with no patch; binary files show `-` counts |
 | `hot_files` | Which files change most, and by how many authors (churn), optionally since a date or under a path |
 
 ## Example output

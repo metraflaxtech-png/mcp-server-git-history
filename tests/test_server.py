@@ -19,7 +19,7 @@ def test_tools_list_and_initialize(repo):
     init = handle(r, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}})
     assert init["result"]["protocolVersion"] == "2024-11-05"
     names = [t["name"] for t in handle(r, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]]
-    assert names == ["git_log", "file_history", "list_refs", "git_blame", "line_history", "show_commit", "git_diff", "hot_files"]
+    assert names == ["git_log", "file_history", "list_refs", "git_blame", "line_history", "show_commit", "git_diff", "diff_stat", "hot_files"]
     for t in TOOLS:  # every parameter documented, so models fill them correctly
         for prop in t["inputSchema"]["properties"].values():
             assert prop.get("description")
@@ -46,6 +46,16 @@ def test_list_refs_tool(repo):
     assert "feature/list-refs" in branches and "v1.0" not in branches
     tags = call(repo, "list_refs", {"kind": "tags"})["content"][0]["text"]
     assert "v1.0" in tags and "main" not in tags
+
+
+def test_diff_stat_tool_requires_two_revisions(repo):
+    tool = next(t for t in TOOLS if t["name"] == "diff_stat")
+    assert tool["inputSchema"]["required"] == ["base", "head"]
+    response = call(repo, "diff_stat", {"base": "HEAD~1", "head": "v1.0"})
+    assert response["isError"] is False
+    assert response["content"][0]["text"].splitlines() == ["4\t0\tcalc.py"]
+    assert call(repo, "diff_stat", {"base": "HEAD"})["isError"] is True
+    assert call(repo, "diff_stat", {"base": "HEAD", "head": "no-such-revision"})["isError"] is True
 
 
 def test_errors_are_tool_results(repo):

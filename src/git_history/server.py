@@ -58,6 +58,11 @@ TOOLS: list[dict[str, Any]] = [
          "head": {"type": "string", "description": "Head revision (default: the working tree)"},
          "path": {"type": "string", "description": "Only diff this path"},
          "stat_only": {"type": "boolean", "description": "Only show changed files and line counts"}}}},
+    {"name": "diff_stat",
+     "description": "Show insertions, deletions and the path of each changed file between two revisions, without patches. Binary files have '-' counts.",
+     "inputSchema": {"type": "object", "properties": {
+         "base": {"type": "string", "description": "Base commit, branch or tag"},
+         "head": {"type": "string", "description": "Head commit, branch or tag"}}, "required": ["base", "head"]}},
     {"name": "hot_files",
      "description": "Files changed most often (churn) and by how many authors. Use to find risky or central code before a refactor.",
      "inputSchema": {"type": "object", "properties": {
@@ -118,6 +123,8 @@ def call_tool(repo: Repo, name: str, a: dict[str, Any]) -> dict[str, Any]:
             return _text(repo.show(a["rev"], bool(a.get("patch", True)), a.get("path")))
         if name == "git_diff":
             return _text(repo.diff(a.get("base"), a.get("head"), a.get("path"), bool(a.get("stat_only", False))))
+        if name == "diff_stat":
+            return _text(repo.diff_stat(a["base"], a["head"]))
         if name == "hot_files":
             rows = repo.hot_files(a.get("max_commits", 300), a.get("since"), a.get("top", 15), a.get("path"))
             if not rows:

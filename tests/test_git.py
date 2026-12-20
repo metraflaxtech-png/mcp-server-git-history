@@ -97,6 +97,36 @@ def test_show_uses_configured_output_limit(repo):
     assert len(shown) < 2_000
 
 
+def test_diff_stat_lists_changed_files_between_commits(repo):
+    git(repo, "mv", "calc.py", "engine.py")
+    (repo / "README.md").unlink()
+    (repo / "new notes.txt").write_text("first\nsecond\n")
+    (repo / "asset.bin").write_bytes(b"\x00\x01")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "Replace and move files")
+    (repo / "engine.py").write_text("uncommitted\n")
+
+    r = Repo(repo)
+    assert set(r.diff_stat("v1.0", "HEAD").splitlines()) == {
+        "0\t1\tREADME.md",
+        "-\t-\tasset.bin",
+        "0\t0\tcalc.py => engine.py",
+        "2\t0\tnew notes.txt",
+    }
+    assert r.diff_stat("HEAD", "HEAD") == "(no differences)"
+
+
+def test_diff_stat_honors_output_limit(repo):
+    for n in range(30):
+        (repo / f"file-{n}-{'x' * 40}.txt").write_text("hello\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "Add files")
+
+    out = Repo(repo, max_output=1000).diff_stat("v1.0", "HEAD")
+    assert "[truncated " in out and "compare closer revisions" in out
+    assert len(out) < 1200
+
+
 def test_repo_rejects_output_limit_below_minimum(repo):
     with pytest.raises(GitError, match="at least 1000"):
         Repo(repo, max_output=999)
