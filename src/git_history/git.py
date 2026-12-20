@@ -126,7 +126,8 @@ class Repo:
 
     # -- tools --------------------------------------------------------------
     def log(self, max_count: int = 20, path: str | None = None, author: str | None = None,
-            since: str | None = None, grep: str | None = None, rev: str | None = None) -> list[Commit]:
+            since: str | None = None, grep: str | None = None, rev: str | None = None,
+            no_merges: bool = False) -> list[Commit]:
         args = ["log", self._FMT, "--numstat", f"--max-count={_clamp(max_count, 1, 200)}"]
         if author:
             args.append(f"--author={author}")
@@ -134,6 +135,8 @@ class Repo:
             args.append(f"--since={since}")
         if grep:
             args += [f"--grep={grep}", "--regexp-ignore-case"]
+        if no_merges:
+            args.append("--no-merges")
         args += ["--end-of-options", self.ref(rev) if rev else "HEAD"]
         if path:
             args += ["--", self.path(path)]

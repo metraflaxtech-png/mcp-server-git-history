@@ -23,7 +23,8 @@ TOOLS: list[dict[str, Any]] = [
          "path": _PATH, "max_count": _MAX, "rev": _REV,
          "author": {"type": "string", "description": "Author name or email substring"},
          "since": {"type": "string", "description": "Only commits after this date, e.g. '2 weeks ago' or '2026-01-01'"},
-         "grep": {"type": "string", "description": "Only commits whose message contains this text (case-insensitive)"}}}},
+         "grep": {"type": "string", "description": "Only commits whose message contains this text (case-insensitive)"},
+         "no_merges": {"type": "boolean", "description": "Exclude merge commits (default false)"}}}},
     {"name": "file_history",
      "description": "Commits that changed one file, following renames. Use before editing a file to learn why it looks the way it does.",
      "inputSchema": {"type": "object", "properties": {"path": _PATH, "max_count": _MAX}, "required": ["path"]}},
@@ -90,7 +91,10 @@ def format_commits(commits: list[Commit]) -> str:
 def call_tool(repo: Repo, name: str, a: dict[str, Any]) -> dict[str, Any]:
     try:
         if name == "git_log":
-            return _text(format_commits(repo.log(a.get("max_count", 20), a.get("path"), a.get("author"), a.get("since"), a.get("grep"), a.get("rev"))))
+            return _text(format_commits(repo.log(
+                a.get("max_count", 20), a.get("path"), a.get("author"),
+                a.get("since"), a.get("grep"), a.get("rev"), no_merges=a.get("no_merges", False),
+            )))
         if name == "file_history":
             return _text(format_commits(repo.file_history(a["path"], a.get("max_count", 20))))
         if name == "list_refs":

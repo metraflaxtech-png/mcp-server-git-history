@@ -52,7 +52,7 @@ mcp-server-git-history call line_history '{"path": "src/app.py", "start_line": 4
 
 | Tool | What it answers |
 | --- | --- |
-| `git_log` | What changed recently? Filter by `path`, `author`, `since` ("2 weeks ago"), `grep` (message text), `rev` |
+| `git_log` | What changed recently? Filter by `path`, `author`, `since` ("2 weeks ago"), `grep` (message text), `rev`; set `no_merges: true` to exclude merge commits |
 | `file_history` | Every commit that touched this file, **following renames** |
 | `list_refs` | Branches and tags with their short SHA and committer date, newest first |
 | `git_blame` | Who last changed each line, grouped into runs, optionally for a line range |

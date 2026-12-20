@@ -39,6 +39,21 @@ def test_each_tool_returns_text(repo):
     assert hot.splitlines()[0].startswith("file") and "calc.py" in hot
 
 
+def test_git_log_can_exclude_merges(repo):
+    git(repo, "switch", "-c", "topic")
+    git(repo, "commit", "--allow-empty", "-m", "topic change", date="2026-01-13T10:00:00+00:00")
+    git(repo, "switch", "main")
+    git(repo, "merge", "--no-ff", "-m", "merge topic", "topic", date="2026-01-14T10:00:00+00:00")
+
+    default = call(repo, "git_log", {"max_count": 1})["content"][0]["text"]
+    included = call(repo, "git_log", {"max_count": 1, "no_merges": False})["content"][0]["text"]
+    filtered = call(repo, "git_log", {"max_count": 1, "no_merges": True})["content"][0]["text"]
+    assert "merge topic" in default
+    assert included == default
+    assert "merge topic" not in filtered
+    assert "topic change" in filtered
+
+
 def test_list_refs_tool(repo):
     all_refs = call(repo, "list_refs", {})["content"][0]["text"]
     assert "main" in all_refs and "feature/list-refs" in all_refs and "v1.0" in all_refs
