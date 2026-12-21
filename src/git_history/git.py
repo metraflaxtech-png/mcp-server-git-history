@@ -126,12 +126,15 @@ class Repo:
 
     # -- tools --------------------------------------------------------------
     def log(self, max_count: int = 20, path: str | None = None, author: str | None = None,
-            since: str | None = None, grep: str | None = None, rev: str | None = None) -> list[Commit]:
+            since: str | None = None, grep: str | None = None, rev: str | None = None,
+            until: str | None = None) -> list[Commit]:
         args = ["log", self._FMT, "--numstat", f"--max-count={_clamp(max_count, 1, 200)}"]
         if author:
             args.append(f"--author={author}")
         if since:
             args.append(f"--since={since}")
+        if until:
+            args.append(f"--until={until}")
         if grep:
             args += [f"--grep={grep}", "--regexp-ignore-case"]
         args += ["--end-of-options", self.ref(rev) if rev else "HEAD"]
@@ -242,11 +245,13 @@ class Repo:
         out = self._run(args)
         return _truncate(out, self.max_output) if out.strip() else "(no differences)"
 
-    def hot_files(self, max_commits: int = 300, since: str | None = None, top: int = 15, path: str | None = None) -> list[tuple[str, int, int]]:
+    def hot_files(self, max_commits: int = 300, since: str | None = None, top: int = 15, path: str | None = None, until: str | None = None) -> list[tuple[str, int, int]]:
         """Files changed most often: (path, commits touching it, distinct authors)."""
         args = ["log", f"--format={REC}%an", "--name-only", f"--max-count={_clamp(max_commits, 1, 5000)}", "--no-merges"]
         if since:
             args.append(f"--since={since}")
+        if until:
+            args.append(f"--until={until}")
         args += ["--end-of-options", "HEAD"]
         if path:
             args += ["--", self.path(path)]

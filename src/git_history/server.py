@@ -23,7 +23,8 @@ TOOLS: list[dict[str, Any]] = [
          "path": _PATH, "max_count": _MAX, "rev": _REV,
          "author": {"type": "string", "description": "Author name or email substring"},
          "since": {"type": "string", "description": "Only commits after this date, e.g. '2 weeks ago' or '2026-01-01'"},
-         "grep": {"type": "string", "description": "Only commits whose message contains this text (case-insensitive)"}}}},
+         "until": {"type": "string", "description": "Only commits before this date, e.g. '1 week ago' or '2026-01-31'"},
+        "grep": {"type": "string", "description": "Only commits whose message contains this text (case-insensitive)"}}}},
     {"name": "file_history",
      "description": "Commits that changed one file, following renames. Use before editing a file to learn why it looks the way it does.",
      "inputSchema": {"type": "object", "properties": {"path": _PATH, "max_count": _MAX}, "required": ["path"]}},
@@ -62,7 +63,8 @@ TOOLS: list[dict[str, Any]] = [
      "description": "Files changed most often (churn) and by how many authors. Use to find risky or central code before a refactor.",
      "inputSchema": {"type": "object", "properties": {
          "since": {"type": "string", "description": "Only count commits after this date, e.g. '3 months ago'"},
-         "path": {"type": "string", "description": "Only count files under this path"},
+         "until": {"type": "string", "description": "Only count commits before this date, e.g. '1 month ago'"},
+        "path": {"type": "string", "description": "Only count files under this path"},
          "top": {"type": "integer", "minimum": 1, "maximum": 100, "description": "Number of files to return (default 15)"},
          "max_commits": {"type": "integer", "minimum": 1, "maximum": 5000, "description": "How many recent commits to scan (default 300)"}}}},
 ]
@@ -90,7 +92,7 @@ def format_commits(commits: list[Commit]) -> str:
 def call_tool(repo: Repo, name: str, a: dict[str, Any]) -> dict[str, Any]:
     try:
         if name == "git_log":
-            return _text(format_commits(repo.log(a.get("max_count", 20), a.get("path"), a.get("author"), a.get("since"), a.get("grep"), a.get("rev"))))
+            return _text(format_commits(repo.log(a.get("max_count", 20), a.get("path"), a.get("author"), a.get("since"), a.get("grep"), a.get("rev"), until=a.get("until"))))
         if name == "file_history":
             return _text(format_commits(repo.file_history(a["path"], a.get("max_count", 20))))
         if name == "list_refs":
@@ -119,7 +121,7 @@ def call_tool(repo: Repo, name: str, a: dict[str, Any]) -> dict[str, Any]:
         if name == "git_diff":
             return _text(repo.diff(a.get("base"), a.get("head"), a.get("path"), bool(a.get("stat_only", False))))
         if name == "hot_files":
-            rows = repo.hot_files(a.get("max_commits", 300), a.get("since"), a.get("top", 15), a.get("path"))
+            rows = repo.hot_files(a.get("max_commits", 300), a.get("since"), a.get("top", 15), a.get("path"), until=a.get("until"))
             if not rows:
                 return _text("No commits in range.")
             width = max(len(f) for f, _, _ in rows)

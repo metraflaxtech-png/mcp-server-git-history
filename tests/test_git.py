@@ -130,3 +130,16 @@ def test_bad_paths_rejected(repo, bad):
 def test_integer_validation(repo):
     with pytest.raises(GitError):
         Repo(repo).log(max_count="lots")
+
+
+def test_log_until(repo):
+    r = Repo(repo)
+    assert [c.subject for c in r.log(until="2026-01-06")] == [
+        "fix: avoid negative zero in sub", "feat: initial calculator"]
+    assert [c.subject for c in r.log(since="2026-01-02", until="2026-01-11")] == [
+        "refactor: rename app.py to calc.py", "fix: avoid negative zero in sub"]
+
+
+def test_hot_files_until(repo):
+    rows = Repo(repo).hot_files(until="2026-01-06")
+    assert dict((f, n) for f, n, _ in rows) == {"app.py": 2, "README.md": 1}
